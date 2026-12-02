@@ -119,8 +119,10 @@ def evaluate(req: Request, info: PackageInfo | None, cfg: Config) -> Verdict:
         and (info.versions or 0) <= 2
         and (weekly is None or weekly < cfg.profile_max_weekly)
     ):
+        # Without download data (statistics service down or rate limited) the
+        # profile is incomplete, so warn rather than block a possibly real package.
         v.raise_to(
-            "block",
+            "block" if weekly is not None else "warn",
             f"matches the slopsquatting profile: first published {age} day(s) ago, "
             f"{info.versions or 0} release(s), {weekly if weekly is not None else 'unknown'} downloads last week",
         )

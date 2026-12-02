@@ -24,3 +24,9 @@ setting.
 | Variable | Purpose |
 |---|---|
 | `REALDEP_HOME` | Config and cache directory (default `~/.realdep`) |
+
+## Diagnostics
+
+`realdep doctor` prints versions, which config files were found, effective settings (allow/deny lists
+only as counts), cache state and bundled-data version. Add `--online` to test each registry; rate
+limiting shows as `HTTP 429`. Paths and user name are removed, so it is safe to paste into issues.

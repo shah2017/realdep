@@ -150,6 +150,18 @@ vulnerabilities in the good ones.
 - Private registries and custom indexes are flagged, not verified.
 - If the registry is unreachable, Realdep warns and allows by default (`fail_closed` changes that).
 
+## Reporting problems
+
+Found a bug, or Realdep got a result wrong? [Open an issue](https://github.com/shah2017/realdep/issues/new/choose)
+and include the output of:
+
+```bash
+realdep doctor
+```
+
+It prints versions, platform and configuration health with paths, your user name and secrets removed,
+so it is safe to paste. Report security vulnerabilities privately instead; see [SECURITY.md](SECURITY.md).
+
 ## Security
 
 Report vulnerabilities privately: see [SECURITY.md](SECURITY.md).

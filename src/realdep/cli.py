@@ -102,6 +102,12 @@ def cmd_hook(args) -> int:
     return run_hook()
 
 
+def cmd_doctor(args) -> int:
+    from .doctor import run
+
+    return run(args.online, args.json)
+
+
 def cmd_cache(args) -> int:
     path = home() / "cache.json"
     if path.exists():
@@ -144,6 +150,11 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("hook", help="PreToolUse hook for coding agents (exit 2 = block)")
     s.add_argument("--print-config", action="store_true")
     s.set_defaults(fn=cmd_hook)
+
+    s = sub.add_parser("doctor", help="print de-identified diagnostics to paste into a bug report")
+    s.add_argument("--online", action="store_true", help="also test that each registry is reachable")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_doctor)
 
     s = sub.add_parser("cache", help="clear the registry answer cache")
     s.add_argument("action", choices=("clear",))
