@@ -6,7 +6,7 @@ description: Check package names before installing them, to avoid hallucinated, 
 # Realdep
 
 `realdep` verifies package names against the real registries. If it is missing, install it with
-`pip install git+https://github.com/shah2017/realdep`.
+`pip install realdep`.
 
 ## Before installing anything you are not certain exists
 

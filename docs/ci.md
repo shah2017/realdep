@@ -25,7 +25,7 @@ jobs:
 ## Anywhere else
 
 ```bash
-pip install git+https://github.com/shah2017/realdep
+pip install realdep
 realdep scan requirements.txt pyproject.toml package.json --format json
 ```
 

@@ -8,6 +8,7 @@ it probably meant.
 [![CI](https://github.com/shah2017/realdep/actions/workflows/ci.yml/badge.svg)](https://github.com/shah2017/realdep/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%E2%80%933.14-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
+[![PyPI](https://img.shields.io/pypi/v/realdep)](https://pypi.org/project/realdep/)
 ![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
 
 ---
@@ -69,7 +70,7 @@ BLOCK npm      expresss
 ## Install
 
 ```bash
-pip install git+https://github.com/shah2017/realdep
+pip install realdep
 ```
 
 Python 3.11+. **Zero runtime dependencies** (standard library only), because a supply-chain guard
