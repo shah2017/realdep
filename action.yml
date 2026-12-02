@@ -1,0 +1,35 @@
+name: Realdep
+description: Block hallucinated, typo-squatted and brand-new suspicious dependencies (slopsquatting).
+branding:
+  icon: shield
+  color: gray-dark
+inputs:
+  files:
+    description: Space-separated manifests to scan
+    default: requirements.txt
+  strict:
+    description: Fail on warnings too ("true"/"false")
+    default: "false"
+  version:
+    description: Git ref of realdep to install
+    default: main
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
+    - shell: bash
+      env:
+        RD_VERSION: ${{ inputs.version }}
+      run: python -m pip install --quiet "git+https://github.com/shah2017/realdep@${RD_VERSION}"
+    - shell: bash
+      env:
+        RD_FILES: ${{ inputs.files }}
+        RD_STRICT: ${{ inputs.strict }}
+      run: |
+        read -r -a files <<< "$RD_FILES"
+        existing=()
+        for f in "${files[@]}"; do [ -f "$f" ] && existing+=("$f"); done
+        if [ ${#existing[@]} -eq 0 ]; then echo "realdep: no manifests found"; exit 0; fi
+        if [ "$RD_STRICT" = "true" ]; then realdep scan --strict "${existing[@]}"; else realdep scan "${existing[@]}"; fi

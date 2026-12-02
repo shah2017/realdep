@@ -1,0 +1,7 @@
+Realdep
+Copyright 2026 Prayash Bikram Shah
+
+Bundled popularity data (src/realdep/data/popular.json) is derived from:
+- top-pypi-packages by Hugo van Kemenade (https://github.com/hugovk/top-pypi-packages)
+- npm-high-impact by Titus Wormer (https://github.com/wooorm/npm-high-impact), MIT License
+- the public crates.io API (https://crates.io)

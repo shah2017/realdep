@@ -1,0 +1,8 @@
+{
+  "allow": ["pypi:acme-internal-utils", "npm:@acme/design-system"],
+  "deny": ["event-stream", "flatmap-stream"],
+  "block_if_newer_than_days": 7,
+  "warn_if_newer_than_days": 30,
+  "alias_level": "block",
+  "fail_closed": false
+}
