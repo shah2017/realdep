@@ -3,6 +3,26 @@
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-03
+
+### Fixed
+
+- A response that is neither "found" nor "not found" (for example a captive portal or corporate proxy
+  answering with an HTML page and HTTP 200) is now treated as "could not verify" rather than "package
+  does not exist". Previously such a network could cause legitimate installs to be blocked as
+  hallucinated names. Only HTTP 404/410 now means "missing".
+
+### Security
+
+- Registry redirects must stay on HTTPS on the same host; a same-host downgrade to plain HTTP is refused.
+
+### Added
+
+- Registry failure-mode tests: captive portals for every registry, malformed JSON, oversized bodies,
+  5xx errors, network outages, invalid names never reaching the network, and redirect policy.
+- CI `security` job: Bandit (medium and above fail the build), a secret scan against a reviewed
+  baseline, and a branch-coverage floor.
+
 ## [0.1.1] - 2026-12-02
 
 ### Added

@@ -78,8 +78,9 @@ class Fetcher(Protocol):
 
 class _SameHostRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if urllib.request.urlparse(newurl).hostname != urllib.request.urlparse(req.full_url).hostname:
-            return None
+        new, old = urllib.request.urlparse(newurl), urllib.request.urlparse(req.full_url)
+        if new.scheme != "https" or new.hostname != old.hostname:
+            return None  # never leave the registry host or downgrade to plain http
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -112,6 +113,22 @@ class HttpFetcher:
             return status, body.decode("utf-8", "replace")
 
 
+def _unexpected(ecosystem: str, name: str, status: int) -> PackageInfo:
+    """A response that is neither "found" nor "not found" means "unknown", never "missing".
+
+    Captive portals, corporate proxies and outages can answer with an HTML page
+    and a 200 status; treating that as "this package does not exist" would block
+    legitimate installs.
+    """
+    return PackageInfo(
+        ecosystem,
+        name,
+        None,
+        error=f"unexpected response from {REGISTRY_NAMES[ecosystem]} (HTTP {status}); "
+        "a proxy or captive portal may be intercepting requests",
+    )
+
+
 def valid_name(ecosystem: str, name: str) -> bool:
     rule = _NAME_RULES.get(ecosystem)
     return bool(rule and rule.match(name))
@@ -131,8 +148,10 @@ def lookup(ecosystem: str, name: str, fetcher: Fetcher, *, want_downloads: bool 
 
 def _pypi(name: str, f: Fetcher, want_downloads: bool) -> PackageInfo:
     status, data = f.get(f"https://pypi.org/pypi/{quote(name)}/json")
-    if status in (404, 410) or not isinstance(data, dict):
+    if status in (404, 410):
         return PackageInfo("pypi", name, False)
+    if not isinstance(data, dict) or not isinstance(data.get("info", {}), dict):
+        return _unexpected("pypi", name, status)
     if data.get("__too_large__"):
         return PackageInfo("pypi", name, True, versions=999, created="2000-01-01T00:00:00Z")
     info = data.get("info", {})
@@ -170,7 +189,11 @@ def _pypi(name: str, f: Fetcher, want_downloads: bool) -> PackageInfo:
 def _npm(name: str, f: Fetcher, want_downloads: bool) -> PackageInfo:
     encoded = name.replace("/", "%2F")
     status, data = f.get(f"https://registry.npmjs.org/{encoded}")
-    if status in (404, 410) or not isinstance(data, dict) or data.get("error"):
+    if status in (404, 410):
+        return PackageInfo("npm", name, False)
+    if not isinstance(data, dict):
+        return _unexpected("npm", name, status)
+    if data.get("error"):
         return PackageInfo("npm", name, False)
     if data.get("__too_large__"):
         return PackageInfo("npm", name, True, versions=999, created="2000-01-01T00:00:00Z")
@@ -207,8 +230,10 @@ def _npm(name: str, f: Fetcher, want_downloads: bool) -> PackageInfo:
 
 def _crates(name: str, f: Fetcher, want_downloads: bool) -> PackageInfo:
     status, data = f.get(f"https://crates.io/api/v1/crates/{quote(name)}")
-    if status in (404, 410) or not isinstance(data, dict) or "crate" not in data:
+    if status in (404, 410):
         return PackageInfo("crates", name, False)
+    if not isinstance(data, dict) or not isinstance(data.get("crate"), dict):
+        return _unexpected("crates", name, status)
     c = data["crate"]
     recent = c.get("recent_downloads")
     return PackageInfo(
@@ -232,6 +257,7 @@ def _go_escape(path: str) -> str:
 
 def _go(name: str, f: Fetcher, want_downloads: bool) -> PackageInfo:
     parts = name.split("/")
+    unclear: int | None = None
     # `go install` names a package; its module may be a parent path.
     for end in range(len(parts), max(1, len(parts) - 4), -1):
         module = "/".join(parts[:end])
@@ -244,6 +270,10 @@ def _go(name: str, f: Fetcher, want_downloads: bool) -> PackageInfo:
                 latest=data.get("Version"),
                 repository=f"https://{module}" if module.startswith(("github.com/", "gitlab.com/")) else None,
             )
+        if status not in (404, 410):
+            unclear = status
+    if unclear is not None:
+        return _unexpected("go", name, unclear)
     return PackageInfo("go", name, False)
 
 
@@ -252,8 +282,10 @@ def _go(name: str, f: Fetcher, want_downloads: bool) -> PackageInfo:
 
 def _rubygems(name: str, f: Fetcher, want_downloads: bool) -> PackageInfo:
     status, data = f.get(f"https://rubygems.org/api/v1/gems/{quote(name)}.json")
-    if status in (404, 410) or not isinstance(data, dict):
+    if status in (404, 410):
         return PackageInfo("rubygems", name, False)
+    if not isinstance(data, dict):
+        return _unexpected("rubygems", name, status)
     created = None
     versions = None
     st, vers = f.get(f"https://rubygems.org/api/v1/versions/{quote(name)}.json")
