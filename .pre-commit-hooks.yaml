@@ -1,0 +1,8 @@
+- id: realdep
+  name: realdep (block hallucinated, typo-squatted and brand-new packages)
+  description: Check every dependency in changed manifests against the real registries.
+  entry: realdep scan
+  language: python
+  pass_filenames: true
+  files: (^|/)((.*requirements.*|constraints.*)\.(txt|in)|pyproject\.toml|package\.json|Cargo\.toml|go\.mod|Gemfile)$
+  require_serial: true

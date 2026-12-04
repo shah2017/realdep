@@ -9,6 +9,7 @@ it probably meant.
 ![Python](https://img.shields.io/badge/python-3.11%E2%80%933.14-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 [![PyPI](https://img.shields.io/pypi/v/realdep)](https://pypi.org/project/realdep/)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/shah2017/realdep/badge)](https://scorecard.dev/viewer/?uri=github.com/shah2017/realdep)
 ![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
 
 ---
@@ -110,6 +111,26 @@ realdep scan requirements.txt package.json pyproject.toml   # exit 3 on any bloc
 ```
 
 Catch hallucinated dependencies that slipped into a pull request. See [docs/ci.md](docs/ci.md).
+
+GitHub Action:
+
+```yaml
+- uses: shah2017/realdep@v0.1.3
+  with:
+    files: requirements.txt package.json
+```
+
+### pre-commit
+
+```yaml
+repos:
+  - repo: https://github.com/shah2017/realdep
+    rev: v0.1.3
+    hooks:
+      - id: realdep
+```
+
+Runs only when a manifest changes, and checks just those files.
 
 ## Coverage
 

@@ -1,0 +1,24 @@
+# Realdep
+
+> Stops AI coding agents (and people) from installing hallucinated, typo-squatted or brand-new suspicious packages (slopsquatting). Checks install commands and manifests for pip, uv, poetry, npm, yarn, pnpm, bun, cargo, go and gem against PyPI, npm, crates.io, the Go module proxy and RubyGems, and suggests the package that was probably meant. Zero runtime dependencies. Install: pip install realdep.
+
+- Use when an agent or CI pipeline installs dependencies and you want hallucinated or malicious names blocked before installation.
+- `realdep check -- <install command>`, `realdep pkg <ecosystem> <names>`, `realdep scan <manifests>`; exit 2 blocks in hook mode.
+- Network failures and captive portals produce 'could not verify' (warn), never a false 'does not exist'; set fail_closed to block instead.
+- pre-commit: repo https://github.com/shah2017/realdep, hook id `realdep`.
+
+## Docs
+
+- [Getting started](https://github.com/shah2017/realdep/blob/main/docs/getting-started.md)
+- [Rules](https://github.com/shah2017/realdep/blob/main/docs/rules.md)
+- [CI and GitHub Action](https://github.com/shah2017/realdep/blob/main/docs/ci.md)
+- [Agent hooks](https://github.com/shah2017/realdep/blob/main/docs/hooks.md)
+- [Configuration](https://github.com/shah2017/realdep/blob/main/docs/configuration.md)
+- [Threat model](https://github.com/shah2017/realdep/blob/main/docs/threat-model.md)
+- [FAQ](https://github.com/shah2017/realdep/blob/main/docs/faq.md)
+
+## Optional
+
+- [Changelog](https://github.com/shah2017/realdep/blob/main/CHANGELOG.md)
+- [Security policy](https://github.com/shah2017/realdep/blob/main/SECURITY.md)
+- [PyPI](https://pypi.org/project/realdep/)
